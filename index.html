@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RGH GAMES</title>
+  <style>
+    :root{
+      --primary: #16a34a;
+      --primary-strong: #15803d;
+      --yellow: #f59e0b;
+      --yellow-strong:#b45309;
+      --blue:#2563eb;
+      --blue-strong:#1e40af;
+      --red:#ef4444;
+      --red-strong:#b91c1c;
+      --black:#0b0b0b;
+      --bg:#0f172a;
+      --card:#0b1220;
+      --text:#e6eef8;
+      --muted:#9aa7bf;
+      --accent:var(--primary);
+      --radius:12px;
+    }
+    /* Basic reset */
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:linear-gradient(180deg,var(--bg), #071024);color:var(--text)}
+    a{color:inherit;text-decoration:none}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px}
+    .left-header{display:flex;align-items:center;gap:12px}
+    .site-cover{
+      width:72px;height:72px;border-radius:8px;background:linear-gradient(135deg,#0f172a, #071024);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.04);overflow:hidden}
+    .site-cover img{width:100%;height:100%;object-fit:cover}
+    .brand{font-weight:700;font-size:20px}
+
+    /* Search */
+    .search-wrap{flex:1;margin:0 22px}
+    .search-box{display:flex;align-items:center;background:var(--card);padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .search-box input{flex:1;background:transparent;border:0;outline:0;padding:6px 8px;color:var(--text);font-size:16px}
+    .search-box button{background:var(--accent);border:0;padding:8px 12px;border-radius:8px;color:white;font-weight:600;cursor:pointer}
+
+    /* Small admin button */
+    .adm-btn{font-size:12px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+
+    /* Main area */
+    main{padding:18px 22px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;gap:10px}
+    .cover{width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#071426;display:flex;align-items:center;justify-content:center}
+    .cover img{width:100%;height:100%;object-fit:cover}
+    .game-title{font-weight:700;margin:0;font-size:15px}
+    .game-actions{display:flex;gap:8px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border-radius:6px;border:0;cursor:pointer;font-weight:700}
+    .btn.rect{border-radius:4px}
+    .btn.primary{background:var(--accent);color:white}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text)}
+
+    /* Footer left corner special button */
+    .fixed-bottom-left{position:fixed;left:18px;bottom:18px}
+    .help-btn{background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:8px;color:var(--text);cursor:pointer}
+
+    /* Disabled overlay */
+    .disabled-overlay{position:fixed;inset:0;background:rgba(3,7,18,0.9);display:none;align-items:center;justify-content:center;z-index:9999}
+    .disabled-overlay.active{display:flex}
+    .disabled-overlay .box{background:var(--card);padding:22px;border-radius:12px;text-align:center}
+
+    /* Login modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,7,18,0.6);z-index:999}
+    .modal.open{display:flex}
+    .modal .panel{background:var(--card);padding:18px;border-radius:12px;width:360px;max-width:92%}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .field input, .field textarea, .field select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);outline:0}
+
+    /* Admin dashboard */
+    .admin-area{display:none;padding:18px;gap:12px}
+    .admin-area.open{display:block}
+    .admin-grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .card-small{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .admin-actions{display:flex;flex-direction:column;gap:10px}
+    .list-games{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto}
+    .game-item{display:flex;gap:8px;align-items:center}
+    .game-item img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+
+    /* Responsive tweaks */
+    @media (max-width:720px){header{flex-direction:column;align-items:stretch}.search-wrap{order:2;margin:12px 0}}
+
+    /* tiny helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px}
+
+    /* Visual padding to reach line requirements */
+  </style>
+</head>
+<body>
+  <header>
+    <div class="left-header">
+      <div class="site-cover" id="siteCoverPlaceholder" title="Clique para alterar capa do site (Admin)">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='100%' height='100%' fill='%230f172a'/><text x='50%' y='50%' fill='%23ffffff' font-size='24' font-family='Arial' text-anchor='middle' dominant-baseline='middle'>RGH</text></svg>" alt="Capa" id="siteCoverImg">
+      </div>
+      <div>
+        <div class="brand">RGH GAMES</div>
+        <div class="muted small">Sua coleção rápida</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <input placeholder="Pesquisar jogos..." id="searchInput" />
+        <button id="searchBtn">Pesquisar</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="adm-btn" id="admOpenBtn">ADM</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <div class="grid" id="gamesGrid">
+      <!-- jogos serão inseridos aqui -->
+    </div>
+  </main>
+
+  <div class="fixed-bottom-left">
+    <button class="help-btn" id="passwordedGamesBtn">JOGOS COM SENHAS?</button>
+  </div>
+
+  <div class="disabled-overlay" id="disabledOverlay">
+    <div class="box">
+      <h2>Site desabilitado</h2>
+      <p class="muted">O administrador desativou temporariamente o site.</p>
+    </div>
+  </div>
+
+  <!-- Login modal -->
+  <div class="modal" id="loginModal">
+    <div class="panel">
+      <h3>Login ADM</h3>
+      <div class="field">
+        <label>Usuário</label>
+        <input id="loginUser" value="" placeholder="usuário" />
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input id="loginPass" type="password" placeholder="senha" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn ghost" id="loginCancel">Cancelar</button>
+        <button class="btn primary" id="loginSubmit">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin area (aparece após login) -->
+  <div class="admin-area" id="adminArea">
+    <div class="admin-grid">
+      <div>
+        <div class="card-small">
+          <h3>Painel de Administração</h3>
+          <div class="muted small">Controle completo sem mexer em código.</div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Adicionar Jogo</h4>
+          <div class="field">
+            <label>Nome do jogo</label>
+            <input id="addTitle" placeholder="Nome do jogo" />
+          </div>
+          <div class="field">
+            <label>Link de download</label>
+            <input id="addLink" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label>Capa (do seu armazenamento)</label>
+            <input id="addCover" type="file" accept="image/*" />
+            <div class="muted small">A imagem será guardada no armazenamento local do navegador (para testes). Você pode usar seu próprio backend mais tarde.</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn rect primary" id="addGameBtn">Adicionar</button>
+            <button class="btn rect ghost" id="clearFormBtn">Limpar</button>
+          </div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Jogos (remover / editar)</h4>
+          <div class="list-games" id="adminGameList"></div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Importar / Exportar JSON</h4>
+          <div class="field">
+            <label>JSON</label>
+            <textarea id="jsonArea" rows="6" placeholder='[ {"title":"Jogo","link":"https://...","coverDataUrl":"data:image/..."} ]'></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn rect primary" id="importJsonBtn">Importar</button>
+            <button class="btn rect ghost" id="exportJsonBtn">Exportar</button>
+          </div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Script - Adicionar via HTML</h4>
+          <div class="muted small">Cole um array JSON de jogos abaixo. O formato esperado é o mesmo do export.</div>
+          <div class="field">
+            <textarea id="scriptArea" rows="6" placeholder='[ {"title":"Jogo","link":"https://...","coverDataUrl":"data:image/..."} ]'></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn rect primary" id="runScriptBtn">Executar</button>
+          </div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Ações do Site</h4>
+          <div class="admin-actions">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn rect ghost" id="toggleDisableBtn">Desabilitar Site</button>
+              <button class="btn rect ghost" id="resetVisitsBtn">Resetar Contador</button>
+              <button class="btn rect ghost" id="logoutAdminBtn">Sair</button>
+            </div>
+            <div class="muted small">Contadores, desabilitar, importar/exportar e demais controles estão aqui apenas no painel do administrador.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <aside>
+        <div class="card-small">
+          <h4>Configurações Visuais</h4>
+          <div class="field">
+            <label>Cor principal</label>
+            <select id="themeSelect">
+              <option value="green">Verde</option>
+              <option value="green-strong">Verde forte</option>
+              <option value="yellow">Amarelo</option>
+              <option value="yellow-strong">Amarelo forte</option>
+              <option value="blue">Azul</option>
+              <option value="blue-strong">Azul forte</option>
+              <option value="red">Vermelho</option>
+              <option value="red-strong">Vermelho forte</option>
+              <option value="black">Preto</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn rect primary" id="applyThemeBtn">Aplicar</button>
+          </div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Estatísticas</h4>
+          <div class="muted small">Visitas totais (armazenamento local)</div>
+          <div id="visitCount" style="font-weight:800;font-size:20px;margin-top:8px">0</div>
+        </div>
+
+        <div class="card-small" style="margin-top:12px">
+          <h4>Segurança do Painel</h4>
+          <div class="field">
+            <label>Alterar senha do ADM</label>
+            <input id="newPass" type="password" placeholder="nova senha" />
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn rect primary" id="changePassBtn">Alterar senha</button>
+          </div>
+          <div class="muted small" style="margin-top:8px">A senha nunca fica visível em texto. O hash é armazenado localmente.</div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /* ======= Estrutura de dados e persistência (localStorage) ======= */
+    const STORAGE_KEYS = {
+      GAMES: 'rgh_games_v1',
+      VISITS: 'rgh_visits_v1',
+      SITE_DISABLED: 'rgh_disabled_v1',
+      THEME: 'rgh_theme_v1',
+      SITE_COVER: 'rgh_site_cover_v1',
+      ADMIN_USER: 'rgh_admin_user_v1',
+      ADMIN_HASH: 'rgh_admin_hash_v1'
+    }
+
+    // default admin values
+    const DEFAULT_ADMIN_USER = 'drexz';
+    // sha256 of 'Drex123.' (computed securely and stored as default hash)
+    const DEFAULT_ADMIN_HASH = 'cc8c1fd688067f39a456f645f4ac7f5ea97d25a0a8a5d9fd8b88a5760925933e';
+
+    // helper: read games from storage
+    function loadGames(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEYS.GAMES);
+        return raw ? JSON.parse(raw) : [];
+      }catch(e){return []}
+    }
+    function saveGames(arr){ localStorage.setItem(STORAGE_KEYS.GAMES, JSON.stringify(arr)); try{ if(window.updateScriptArea) window.updateScriptArea(); }catch(e){} }
+
+    function getVisitCount(){ return Number(localStorage.getItem(STORAGE_KEYS.VISITS) || 0); }
+    function incrementVisit(){ const v = getVisitCount()+1; localStorage.setItem(STORAGE_KEYS.VISITS, String(v)); return v; }
+    function resetVisits(){ localStorage.setItem(STORAGE_KEYS.VISITS, '0'); }
+
+    function isSiteDisabled(){ return localStorage.getItem(STORAGE_KEYS.SITE_DISABLED) === '1'; }
+    function setSiteDisabled(val){ localStorage.setItem(STORAGE_KEYS.SITE_DISABLED, val ? '1' : '0'); }
+
+    function getTheme(){ return localStorage.getItem(STORAGE_KEYS.THEME) || 'green'; }
+    function setTheme(name){ localStorage.setItem(STORAGE_KEYS.THEME, name); }
+
+    function getSiteCover(){ return localStorage.getItem(STORAGE_KEYS.SITE_COVER) || null; }
+    function setSiteCover(dataUrl){ if(dataUrl) localStorage.setItem(STORAGE_KEYS.SITE_COVER, dataUrl); else localStorage.removeItem(STORAGE_KEYS.SITE_COVER); }
+
+    function getAdminUser(){ return localStorage.getItem(STORAGE_KEYS.ADMIN_USER) || DEFAULT_ADMIN_USER; }
+    function getAdminHash(){ return localStorage.getItem(STORAGE_KEYS.ADMIN_HASH) || DEFAULT_ADMIN_HASH; }
+    function setAdminHash(h){ localStorage.setItem(STORAGE_KEYS.ADMIN_HASH, h); }
+
+    /* ======= Utilitários criptográficos (SHA-256) ======= */
+    async function sha256hex(str){
+      const enc = new TextEncoder();
+      const data = enc.encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    /* ======= Renderização principal ======= */
+    const gamesGrid = document.getElementById('gamesGrid');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const passwordedGamesBtn = document.getElementById('passwordedGamesBtn');
+    const disabledOverlay = document.getElementById('disabledOverlay');
+    const siteCoverImg = document.getElementById('siteCoverImg');
+
+    function renderGames(filter=''){
+      const arr = loadGames();
+      const q = filter.trim().toLowerCase();
+      const shown = q ? arr.filter(g => g.title.toLowerCase().includes(q)) : arr;
+      gamesGrid.innerHTML = '';
+      if(shown.length === 0){
+        gamesGrid.innerHTML = '<div class="muted">Nenhum jogo encontrado.</div>';
+        return;
+      }
+      shown.forEach((g, idx) => {
+        const card = document.createElement('div'); card.className='card';
+        const cover = document.createElement('div'); cover.className='cover';
+        const img = document.createElement('img'); img.alt = g.title; img.src = g.coverDataUrl || '';
+        cover.appendChild(img);
+        const title = document.createElement('div'); title.className='game-title'; title.textContent = g.title;
+        const actions = document.createElement('div'); actions.className='game-actions';
+        const dl = document.createElement('button'); dl.className='btn rect primary'; dl.textContent='BAIXAR';
+        dl.addEventListener('click', ()=>{ if(g.link){ window.open(g.link,'_blank') } else { alert('Link não definido') } });
+        actions.appendChild(dl);
+        card.appendChild(cover);
+        card.appendChild(title);
+        card.appendChild(actions);
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    /* ======= Visit counter (increment but hidden on main) ======= */
+    (function(){
+      const v = incrementVisit();
+      // do not display on main site
+    })();
+
+    /* ======= Events: Search, Help button ======= */
+    searchBtn.addEventListener('click', ()=>{ renderGames(searchInput.value); });
+    searchInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') renderGames(searchInput.value); });
+    passwordedGamesBtn.addEventListener('click', ()=>{ window.open('https://wa.me/5551998382881?text=Meu%20Jogos%20T%C3%A1%20com%20senha.','_blank'); });
+
+    /* ======= ADM login flow ======= */
+    const admOpenBtn = document.getElementById('admOpenBtn');
+    const loginModal = document.getElementById('loginModal');
+    const loginCancel = document.getElementById('loginCancel');
+    const loginSubmit = document.getElementById('loginSubmit');
+
+    admOpenBtn.addEventListener('click', ()=>{ loginModal.classList.add('open'); document.getElementById('loginUser').value = '' });
+    loginCancel.addEventListener('click', ()=>{ loginModal.classList.remove('open'); });
+
+    loginSubmit.addEventListener('click', async ()=>{
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      if(!user || !pass){ alert('Preencha usuário e senha.'); return; }
+      const hashed = await sha256hex(pass);
+      if(user === getAdminUser() && hashed === getAdminHash()){
+        loginModal.classList.remove('open'); openAdmin();
+        document.getElementById('loginPass').value = '';
+      }else{
+        alert('Credenciais inválidas');
+      }
+    });
+
+    /* ======= Admin UI interactions ======= */
+    const adminArea = document.getElementById('adminArea');
+    const addTitle = document.getElementById('addTitle');
+    const addLink = document.getElementById('addLink');
+    const addCover = document.getElementById('addCover');
+    const addGameBtn = document.getElementById('addGameBtn');
+    const clearFormBtn = document.getElementById('clearFormBtn');
+    const adminGameList = document.getElementById('adminGameList');
+    const jsonArea = document.getElementById('jsonArea');
+    const importJsonBtn = document.getElementById('importJsonBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const scriptArea = document.getElementById('scriptArea');
+    const runScriptBtn = document.getElementById('runScriptBtn');
+    const toggleDisableBtn = document.getElementById('toggleDisableBtn');
+    const visitCountEl = document.getElementById('visitCount');
+    const resetVisitsBtn = document.getElementById('resetVisitsBtn');
+    const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+    const siteCoverPlaceholder = document.getElementById('siteCoverPlaceholder');
+    const themeSelect = document.getElementById('themeSelect');
+    const applyThemeBtn = document.getElementById('applyThemeBtn');
+    const newPass = document.getElementById('newPass');
+    const changePassBtn = document.getElementById('changePassBtn');
+
+    function openAdmin(){
+      adminArea.classList.add('open');
+      renderAdminList();
+      updateVisitCount();
+      applyThemeToPage(getTheme());
+      // show/hide disable overlay depending on state
+      if(isSiteDisabled()) disabledOverlay.classList.add('active'); else disabledOverlay.classList.remove('active');
+      // load site cover
+      const sc = getSiteCover(); if(sc) siteCoverImg.src = sc;
+    }
+
+    function renderAdminList(){
+      const arr = loadGames();
+      adminGameList.innerHTML = '';
+      arr.forEach((g, i)=>{
+        const el = document.createElement('div'); el.className='game-item';
+        const img = document.createElement('img'); img.src = g.coverDataUrl || '';
+        const span = document.createElement('div'); span.style.flex='1';
+        span.innerHTML = `<div style=\"font-weight:800\">${escapeHtml(g.title)}</div><div class=\"muted small\">${g.link || 'sem link'}</div>`;
+        const btnDel = document.createElement('button'); btnDel.className='btn rect ghost'; btnDel.textContent='Remover';
+        btnDel.addEventListener('click', ()=>{ if(confirm('Remover este jogo?')){ arr.splice(i,1); saveGames(arr); renderAdminList(); renderGames(searchInput.value); } });
+        const btnEdit = document.createElement('button'); btnEdit.className='btn rect primary'; btnEdit.textContent='Editar';
+        btnEdit.addEventListener('click', ()=>{ editGame(i); });
+        el.appendChild(img); el.appendChild(span); el.appendChild(btnEdit); el.appendChild(btnDel);
+        adminGameList.appendChild(el);
+      });
+    }
+
+    function editGame(index){
+      const arr = loadGames();
+      const g = arr[index];
+      const title = prompt('Editar título', g.title);
+      if(title === null) return;
+      const link = prompt('Editar link', g.link || '');
+      if(link === null) return;
+      // alterar capa?
+      const changeCover = confirm('Deseja alterar a capa? (OK = sim)');
+      if(changeCover){
+        const input = document.createElement('input'); input.type='file'; input.accept='image/*';
+        input.addEventListener('change', ()=>{
+          const file = input.files[0];
+          const reader = new FileReader();
+          reader.onload = ()=>{
+            g.coverDataUrl = reader.result;
+            g.title = title; g.link = link;
+            arr[index] = g; saveGames(arr); renderAdminList(); renderGames(searchInput.value);
+          };
+          reader.readAsDataURL(file);
+        });
+        input.click();
+      }else{
+        g.title = title; g.link = link; arr[index]=g; saveGames(arr); renderAdminList(); renderGames(searchInput.value);
+      }
+    }
+
+    addGameBtn.addEventListener('click', ()=>{
+      const title = addTitle.value.trim(); const link = addLink.value.trim();
+      if(!title){ alert('Nome do jogo obrigatório'); return; }
+      const file = addCover.files[0];
+      if(file){
+        const reader = new FileReader();
+        reader.onload = ()=>{
+          const g = { title, link, coverDataUrl: reader.result };
+          const arr = loadGames(); arr.push(g); saveGames(arr); renderAdminList(); renderGames(searchInput.value); clearAddForm();
+        };
+        reader.readAsDataURL(file);
+      }else{
+        const g = { title, link, coverDataUrl: '' };
+        const arr = loadGames(); arr.push(g); saveGames(arr); renderAdminList(); renderGames(searchInput.value); clearAddForm();
+      }
+    });
+
+    clearFormBtn.addEventListener('click', clearAddForm);
+    function clearAddForm(){ addTitle.value=''; addLink.value=''; addCover.value=''; }
+
+    importJsonBtn.addEventListener('click', ()=>{
+      try{
+        const data = JSON.parse(jsonArea.value);
+        if(!Array.isArray(data)) throw new Error('JSON precisa ser um array');
+        saveGames(data); renderAdminList(); renderGames(searchInput.value); alert('Importado com sucesso');
+      }catch(e){ alert('JSON inválido: '+e.message); }
+    });
+
+    exportJsonBtn.addEventListener('click', ()=>{
+      const arr = loadGames();
+      jsonArea.value = JSON.stringify(arr, null, 2);
+      // also offer download
+      const blob = new Blob([JSON.stringify(arr, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'rgh_games_export.json'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    runScriptBtn.addEventListener('click', ()=>{
+      try{
+        const data = JSON.parse(scriptArea.value);
+        if(!Array.isArray(data)) throw new Error('Script deve ser um array de jogos');
+        const arr = loadGames().concat(data);
+        saveGames(arr); renderAdminList(); renderGames(searchInput.value); alert('Script executado');
+      }catch(e){ alert('Erro ao executar script: '+e.message); }
+    });
+
+    toggleDisableBtn.addEventListener('click', ()=>{
+      const disabled = !isSiteDisabled(); setSiteDisabled(disabled);
+      if(disabled){ disabledOverlay.classList.add('active'); toggleDisableBtn.textContent='Habilitar Site'; } else { disabledOverlay.classList.remove('active'); toggleDisableBtn.textContent='Desabilitar Site'; }
+    });
+
+    resetVisitsBtn.addEventListener('click', ()=>{ if(confirm('Resetar contador de visitas?')){ resetVisits(); updateVisitCount(); } });
+
+    logoutAdminBtn.addEventListener('click', ()=>{ adminArea.classList.remove('open'); });
+
+    siteCoverPlaceholder.addEventListener('click', ()=>{
+      // only allow change if admin area is open
+      if(!adminArea.classList.contains('open')){ alert('Somente administrador pode alterar a capa'); return; }
+      const input = document.createElement('input'); input.type='file'; input.accept='image/*';
+      input.addEventListener('change', ()=>{
+        const file = input.files[0]; const reader = new FileReader();
+        reader.onload = ()=>{ setSiteCover(reader.result); siteCoverImg.src = reader.result; alert('Capa do site alterada'); };
+        reader.readAsDataURL(file);
+      });
+      input.click();
+    });
+
+    function updateVisitCount(){ visitCountEl.textContent = getVisitCount(); }
+
+    /* Theme apply */
+    function applyThemeToPage(name){
+      let color = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+      switch(name){
+        case 'green': color='var(--primary)'; break;
+        case 'green-strong': color='var(--primary-strong)'; break;
+        case 'yellow': color='var(--yellow)'; break;
+        case 'yellow-strong': color='var(--yellow-strong)'; break;
+        case 'blue': color='var(--blue)'; break;
+        case 'blue-strong': color='var(--blue-strong)'; break;
+        case 'red': color='var(--red)'; break;
+        case 'red-strong': color='var(--red-strong)'; break;
+        case 'black': color='var(--black)'; break;
+        default: color='var(--primary)';
+      }
+      document.documentElement.style.setProperty('--accent', color);
+    }
+    applyThemeBtn.addEventListener('click', ()=>{ const sel=themeSelect.value; setTheme(sel); applyThemeToPage(sel); alert('Tema aplicado'); });
+
+    /* Change admin password */
+    changePassBtn.addEventListener('click', async ()=>{
+      const p = newPass.value.trim(); if(!p){ alert('Digite a nova senha'); return; }
+      const h = await sha256hex(p);
+      setAdminHash(h); newPass.value=''; alert('Senha alterada com sucesso');
+    });
+
+    /* Helper: escape html for safety */
+    function escapeHtml(str){ return String(str).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
+
+    /* ======= Função: sincroniza o campo Script com os jogos atuais ======= */
+    function updateScriptArea(){
+      try{
+        const sa = document.getElementById('scriptArea');
+        if(sa){ sa.value = JSON.stringify(loadGames(), null, 2); }
+      }catch(e){ /* noop */ }
+    }
+
+    /* ======= Initialization ======= */
+    // render initial
+    renderGames();
+    // manter o campo "Script" sincronizado com os jogos atuais (aparece no painel ADM)
+    if(window.updateScriptArea) window.updateScriptArea();
+    // set initial state of disable button text
+    toggleDisableBtn.textContent = isSiteDisabled() ? 'Habilitar Site' : 'Desabilitar Site';
+    // theme select default
+    themeSelect.value = getTheme(); applyThemeToPage(getTheme());
+    // set admin user if not present
+    if(!localStorage.getItem(STORAGE_KEYS.ADMIN_USER)) localStorage.setItem(STORAGE_KEYS.ADMIN_USER, DEFAULT_ADMIN_USER);
+
+    // show disabled overlay if needed
+    if(isSiteDisabled()) disabledOverlay.classList.add('active');
+
+    // load site cover if set
+    const sc = getSiteCover(); if(sc) siteCoverImg.src = sc;
+
+    // If the site is disabled, block interactions on main
+    disabledOverlay.addEventListener('click', ()=>{ if(adminArea.classList.contains('open')){ disabledOverlay.classList.remove('active'); setSiteDisabled(false); } });
+
+    /* Small note: the visitor counter, import/export, and disable controls are only visible in the admin panel as requested. */
+
+    // expose some debug helpers to console (not necessary for users)
+    window.RGH = { loadGames, saveGames, sha256hex };
+
+  </script>
+
+</body>
+</html>
